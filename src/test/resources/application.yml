@@ -1,0 +1,41 @@
+# Used by all tests: in-memory H2 instead of SQL Server, simple cache instead of Redis, no Kafka broker needed.
+spring:
+  datasource:
+    url: jdbc:h2:mem:flowforge;MODE=MSSQLServer;DB_CLOSE_DELAY=-1
+    username: sa
+    password:
+    driver-class-name: org.h2.Driver
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+    open-in-view: false
+  cache:
+    type: simple
+  kafka:
+    bootstrap-servers: localhost:9092
+    admin:
+      auto-create: false
+      fail-fast: false
+  data:
+    redis:
+      timeout: 200ms
+      connect-timeout: 200ms
+
+flowforge:
+  jwt:
+    secret: test-secret-test-secret-test-secret-123456
+  bootstrap-admin:
+    email: admin@test.local
+    password: Admin@12345
+  kafka:
+    listener-auto-startup: false
+    consumer-retry-backoff-ms: 100
+  outbox:
+    relay-interval-ms: 600000
+  execution:
+    http:
+      allow-private-addresses: true
+logging:
+  level:
+    root: WARN
+    com.flowforge: INFO

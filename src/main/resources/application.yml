@@ -1,0 +1,101 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: flowforge-backend
+  # Loads ./.env (KEY=value lines) if present, so DB_USERNAME etc. can live in it. Real env vars win.
+  config:
+    import: optional:file:.env[.properties]
+
+  datasource:
+    url: jdbc:sqlserver://${DB_HOST:MYSTILAP-447}:${DB_PORT:1433};databaseName=${DB_NAME:FlowForge};encrypt=true;trustServerCertificate=true
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    hikari:
+      maximum-pool-size: 10
+      connection-timeout: 20000
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    open-in-view: false
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 25
+        format_sql: false
+
+  data:
+    web:
+      pageable:
+        max-page-size: 100
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      timeout: 2s
+      connect-timeout: 2s
+
+  cache:
+    type: redis
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    admin:
+      fail-fast: false
+
+  jackson:
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: alpha
+    tags-sorter: alpha
+  api-docs:
+    path: /v3/api-docs
+
+flowforge:
+  jwt:
+    secret: ${JWT_SECRET}
+    access-token-expiration-minutes: 30
+    refresh-token-expiration-days: 7
+  bootstrap-admin:
+    email: ${ADMIN_EMAIL:}
+    password: ${ADMIN_PASSWORD:}
+  cors:
+    allowed-origins: http://localhost:3000
+  kafka:
+    workflow-execution-topic: workflow-execution
+    dead-letter-topic: workflow-execution.DLT
+    consumer-group: flowforge-workflow-executors
+    partitions: 3
+    consumer-concurrency: 3
+    consumer-retry-attempts: 3
+    consumer-retry-backoff-ms: 2000
+  outbox:
+    # the outbox relay re-publishes events that were not sent right after commit
+    relay-interval-ms: 3000
+    min-age-seconds: 5
+  execution:
+    max-retries: 3
+    max-delay-seconds: 60
+    http:
+      default-timeout-seconds: 30
+      max-response-chars: 10000
+      # false blocks localhost / private-network URLs in HTTP_REQUEST steps (SSRF protection)
+      allow-private-addresses: false
+  cache:
+    workflow-ttl-minutes: 10
+    steps-ttl-minutes: 10
+    analytics-ttl-seconds: 60
+
+logging:
+  level:
+    com.flowforge: INFO
+    org.apache.kafka: WARN
+    org.springframework.kafka: WARN

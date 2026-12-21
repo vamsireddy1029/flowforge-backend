@@ -1,0 +1,4 @@
+# Automatic HTTPS (Let's Encrypt) for your domain, proxied to the Spring Boot container
+{$DOMAIN} {
+	reverse_proxy backend:8080
+}
