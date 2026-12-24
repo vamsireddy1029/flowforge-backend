@@ -23,7 +23,7 @@ import static org.mockito.Mockito.*;
 class OutboxRelayTest {
 
     @Mock OutboxEventRepository repository;
-    @Mock KafkaProducerService producer;
+    @Mock EventDispatcher producer;
 
     private OutboxEvent outbox() throws Exception {
         WorkflowExecutionEvent e = WorkflowExecutionEvent.builder().eventId("e1").executionId(9L).workflowId(1L).attempt(0)
@@ -44,7 +44,7 @@ class OutboxRelayTest {
         relay().onEnqueued(new OutboxEnqueuedEvent(1L));
 
         ArgumentCaptor<WorkflowExecutionEvent> sent = ArgumentCaptor.forClass(WorkflowExecutionEvent.class);
-        verify(producer).sendAndWait(sent.capture());
+        verify(producer).dispatch(sent.capture());
         assertThat(sent.getValue().getExecutionId()).isEqualTo(9L);
         assertThat(outbox.getStatus()).isEqualTo(OutboxStatus.SENT);
         assertThat(outbox.getSentAt()).isNotNull();
@@ -53,7 +53,7 @@ class OutboxRelayTest {
     @Test
     void kafkaOutageKeepsEventPendingForTheScheduler() throws Exception {
         OutboxEvent outbox = outbox();
-        doThrow(new RuntimeException("broker down")).when(producer).sendAndWait(any());
+        doThrow(new RuntimeException("broker down")).when(producer).dispatch(any());
         when(repository.findByStatusAndCreatedAtBeforeOrderByIdAsc(any(), any(), any())).thenReturn(List.of(outbox));
 
         relay().relayPending();

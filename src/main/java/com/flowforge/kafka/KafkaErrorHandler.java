@@ -1,5 +1,6 @@
 package com.flowforge.kafka;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.flowforge.config.FlowForgeProperties;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.kafka.common.TopicPartition;
@@ -19,6 +20,7 @@ import java.util.Map;
  * "workflow-execution.DLT" and move on, so one poison message can never block a partition.
  * (Business failures of workflow steps are NOT exceptions here: they are stored as FAILED executions.)
  */
+@ConditionalOnProperty(name = "flowforge.kafka.enabled", havingValue = "true", matchIfMissing = true)
 @Slf4j
 @Configuration
 public class KafkaErrorHandler {

@@ -30,7 +30,7 @@ import java.util.List;
 public class OutboxRelay {
 
     private final OutboxEventRepository outboxRepository;
-    private final KafkaProducerService producerService;
+    private final EventDispatcher dispatcher;
     private final FlowForgeProperties props;
     private final ObjectMapper mapper = AppConfig.plainMapper();
 
@@ -56,7 +56,7 @@ public class OutboxRelay {
             return;
         }
         try {
-            producerService.sendAndWait(mapper.readValue(outbox.getPayload(), WorkflowExecutionEvent.class));
+            dispatcher.dispatch(mapper.readValue(outbox.getPayload(), WorkflowExecutionEvent.class));
             outbox.setStatus(OutboxStatus.SENT);
             outbox.setSentAt(LocalDateTime.now());
             outbox.setLastError(null);

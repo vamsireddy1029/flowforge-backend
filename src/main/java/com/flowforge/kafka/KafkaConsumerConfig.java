@@ -1,5 +1,6 @@
 package com.flowforge.kafka;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.flowforge.config.AppConfig;
 import com.flowforge.config.FlowForgeProperties;
 import org.apache.kafka.clients.consumer.ConsumerConfig;
@@ -16,6 +17,7 @@ import org.springframework.kafka.support.serializer.JsonDeserializer;
 
 import java.util.Map;
 
+@ConditionalOnProperty(name = "flowforge.kafka.enabled", havingValue = "true", matchIfMissing = true)
 @Configuration
 public class KafkaConsumerConfig {
 

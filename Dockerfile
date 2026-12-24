@@ -11,4 +11,5 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 EXPOSE 8080
-ENTRYPOINT ["java", "-XX:MaxRAMPercentage=65", "-jar", "app.jar"]
+# JAVA_OPTS can be set per host (e.g. on a 512 MB free instance: -Xmx320m -XX:+UseSerialGC)
+ENTRYPOINT ["sh", "-c", "exec java -XX:MaxRAMPercentage=65 $JAVA_OPTS -jar app.jar"]

@@ -1,5 +1,6 @@
 package com.flowforge.kafka;
 
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import com.flowforge.service.impl.WorkflowExecutionProcessor;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,6 +12,7 @@ import org.springframework.stereotype.Component;
  * Consumes execution events. All members of the consumer group share the partitions of the topic,
  * so running several instances of the app scales execution horizontally.
  */
+@ConditionalOnProperty(name = "flowforge.kafka.enabled", havingValue = "true", matchIfMissing = true)
 @Slf4j
 @Component
 @RequiredArgsConstructor

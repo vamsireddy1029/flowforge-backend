@@ -1,5 +1,5 @@
 server:
-  port: 8080
+  port: ${PORT:8080}
 
 spring:
   application:
@@ -9,10 +9,10 @@ spring:
     import: optional:file:.env[.properties]
 
   datasource:
-    url: jdbc:sqlserver://${DB_HOST:MYSTILAP-447}:${DB_PORT:1433};databaseName=${DB_NAME:FlowForge};encrypt=true;trustServerCertificate=true
+    # DB_URL overrides everything (e.g. a PostgreSQL jdbc url); default stays SQL Server
+    url: ${DB_URL:jdbc:sqlserver://${DB_HOST:MYSTILAP-447}:${DB_PORT:1433};databaseName=${DB_NAME:FlowForge};encrypt=true;trustServerCertificate=true}
     username: ${DB_USERNAME}
     password: ${DB_PASSWORD}
-    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
     hikari:
       maximum-pool-size: 10
       connection-timeout: 20000
@@ -35,6 +35,9 @@ spring:
     redis:
       host: ${REDIS_HOST:localhost}
       port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+      ssl:
+        enabled: ${REDIS_SSL:false}
       timeout: 2s
       connect-timeout: 2s
 
@@ -70,6 +73,7 @@ flowforge:
   cors:
     allowed-origins: http://localhost:3000
   kafka:
+    enabled: ${KAFKA_ENABLED:true}
     workflow-execution-topic: workflow-execution
     dead-letter-topic: workflow-execution.DLT
     consumer-group: flowforge-workflow-executors
